@@ -1,0 +1,147 @@
+<ion-content [fullscreen]="true" class="chat-content">
+  <div class="chat-layout" [class.show-conversation]="showConversationMobile">
+    
+    <!-- Sidebar: Lista de Contactos -->
+    <aside class="sidebar-pane">
+      <!-- Header de la Barra Lateral -->
+      <header class="sidebar-header">
+        <div class="user-profile">
+          <ion-avatar class="user-avatar">
+            <img [src]="currentUser?.avatar" alt="Avatar" />
+          </ion-avatar>
+          <div class="user-info">
+            <h2 class="user-name">{{ currentUser?.username }}</h2>
+            <p class="user-status"><span class="status-dot online"></span>En línea</p>
+          </div>
+        </div>
+        <ion-button fill="clear" class="logout-btn" (click)="logout()" title="Cerrar Sesión">
+          <ion-icon name="log-out-outline"></ion-icon>
+        </ion-button>
+      </header>
+
+      <!-- Barra de Búsqueda -->
+      <div class="search-box">
+        <div class="search-input-wrapper">
+          <ion-icon name="search-outline" class="search-icon"></ion-icon>
+          <input
+            type="text"
+            placeholder="Buscar contactos..."
+            [(ngModel)]="searchQuery"
+            class="search-input"
+          />
+        </div>
+      </div>
+
+      <!-- Lista de Contactos -->
+      <div class="contacts-list-container">
+        <div class="contacts-title">CONTACTOS</div>
+        <ion-list class="contacts-list" lines="none">
+          <ion-item
+            *ngFor="let user of filteredUsers"
+            (click)="selectUser(user)"
+            class="contact-item"
+            [class.active]="selectedUser?.id === user.id"
+            button
+          >
+            <ion-avatar slot="start" class="contact-avatar">
+              <img [src]="user.avatar" alt="Avatar" />
+              <span class="status-indicator" [class.online]="user.isOnline"></span>
+            </ion-avatar>
+            <ion-label class="contact-label">
+              <h3>{{ user.username }}</h3>
+              <p>{{ user.isOnline ? 'En línea' : 'Desconectado' }}</p>
+            </ion-label>
+          </ion-item>
+          
+          <div *ngIf="filteredUsers.length === 0" class="empty-search">
+            No se encontraron contactos.
+          </div>
+        </ion-list>
+      </div>
+    </aside>
+
+    <!-- Main Chat: Ventana de Conversación -->
+    <main class="chat-pane" [class.active]="selectedUser">
+      <!-- Si hay un usuario seleccionado -->
+      <ng-container *ngIf="selectedUser; else noSelectedUser">
+        <!-- Header del Chat -->
+        <header class="chat-header">
+          <ion-button fill="clear" class="back-btn" (click)="goBackToList()">
+            <ion-icon name="chevron-back-outline"></ion-icon>
+          </ion-button>
+          
+          <ion-avatar class="chat-user-avatar">
+            <img [src]="selectedUser.avatar" alt="Avatar" />
+          </ion-avatar>
+          
+          <div class="chat-user-info">
+            <h2>{{ selectedUser.username }}</h2>
+            <p [class.online]="selectedUser.isOnline">
+              {{ selectedUser.isOnline ? 'En línea' : 'Desconectado' }}
+            </p>
+          </div>
+        </header>
+
+        <!-- Contenido de los Mensajes -->
+        <ion-content #chatContent class="messages-container" [scrollEvents]="true">
+          <div class="messages-list">
+            <div
+              *ngFor="let msg of messages"
+              class="message-wrapper"
+              [class.me]="msg.senderId === currentUser?.id"
+            >
+              <div class="message-bubble">
+                <p class="message-text">{{ msg.content }}</p>
+                <span class="message-time">{{ formatTime(msg.timestamp) }}</span>
+              </div>
+            </div>
+
+            <!-- Indicador "Escribiendo" del Bot -->
+            <div *ngIf="isTyping" class="message-wrapper">
+              <div class="message-bubble typing-bubble">
+                <div class="typing-indicator">
+                  <span></span>
+                  <span></span>
+                  <span></span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </ion-content>
+
+        <!-- Footer / Input del Chat -->
+        <footer class="chat-footer">
+          <div class="input-container">
+            <textarea
+              placeholder="Escribe un mensaje..."
+              [(ngModel)]="newMessageText"
+              (keydown)="onTextareaKeyDown($event)"
+              rows="1"
+              class="message-textarea"
+            ></textarea>
+            <ion-button
+              fill="clear"
+              class="send-btn"
+              [disabled]="!newMessageText.trim()"
+              (click)="sendMessage()"
+            >
+              <ion-icon name="paper-plane-outline"></ion-icon>
+            </ion-button>
+          </div>
+        </footer>
+      </ng-container>
+
+      <!-- Pantalla de bienvenida / Sin chat seleccionado (en Desktop) -->
+      <ng-template #noSelectedUser>
+        <div class="welcome-screen">
+          <div class="welcome-content">
+            <ion-icon name="chatbubbles-outline" class="welcome-logo"></ion-icon>
+            <h2>¡Te damos la bienvenida a NeoChat!</h2>
+            <p>Selecciona un contacto de la lista para iniciar una conversación interactiva.</p>
+          </div>
+        </div>
+      </ng-template>
+    </main>
+
+  </div>
+</ion-content>

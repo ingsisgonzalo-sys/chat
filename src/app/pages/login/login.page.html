@@ -1,0 +1,101 @@
+<ion-content [fullscreen]="true" class="login-content">
+  <div class="background-decor">
+    <div class="circle circle-1"></div>
+    <div class="circle circle-2"></div>
+  </div>
+
+  <div class="login-container">
+    <ion-card class="glass-card">
+      <ion-card-header class="ion-text-center">
+        <div class="logo-container">
+          <ion-icon name="chatbubbles-outline" class="app-logo"></ion-icon>
+        </div>
+        <ion-card-title class="app-title">NeoChat</ion-card-title>
+        <ion-card-subtitle class="app-subtitle">
+          {{ isRegisterMode ? 'Crea una cuenta para iniciar' : 'Ingresa tus credenciales' }}
+        </ion-card-subtitle>
+      </ion-card-header>
+
+      <ion-card-content>
+        <form (ngSubmit)="onSubmit()" #loginForm="ngForm">
+          
+          <!-- Username Input -->
+          <div class="input-wrapper">
+            <ion-item lines="none" class="custom-input-item">
+              <ion-icon name="person-outline" slot="start" class="input-icon"></ion-icon>
+              <ion-input
+                name="username"
+                type="text"
+                placeholder="Nombre de usuario"
+                [(ngModel)]="username"
+                required
+                autocapitalize="off"
+                class="custom-input"
+              ></ion-input>
+            </ion-item>
+          </div>
+
+          <!-- Password Input -->
+          <div class="input-wrapper">
+            <ion-item lines="none" class="custom-input-item">
+              <ion-icon name="lock-closed-outline" slot="start" class="input-icon"></ion-icon>
+              <ion-input
+                name="password"
+                [type]="showPassword ? 'text' : 'password'"
+                placeholder="Contraseña"
+                [(ngModel)]="password"
+                required
+                class="custom-input"
+              ></ion-input>
+              <ion-button
+                fill="clear"
+                slot="end"
+                class="eye-btn"
+                (click)="togglePasswordVisibility()"
+              >
+                <ion-icon [name]="showPassword ? 'eye-off-outline' : 'eye-outline'"></ion-icon>
+              </ion-button>
+            </ion-item>
+          </div>
+
+          <!-- Submit Button -->
+          <div class="ion-margin-top action-container">
+            <ion-button
+              type="submit"
+              expand="block"
+              class="submit-btn"
+              [disabled]="!username.trim() || !password.trim()"
+            >
+              <ion-icon
+                [name]="isRegisterMode ? 'person-add-outline' : 'log-in-outline'"
+                slot="start"
+              ></ion-icon>
+              {{ isRegisterMode ? 'Registrarse' : 'Iniciar Sesión' }}
+            </ion-button>
+          </div>
+        </form>
+
+        <!-- Toggle Mode -->
+        <div class="toggle-container ion-text-center">
+          <ion-text class="toggle-text">
+            {{ isRegisterMode ? '¿Ya tienes una cuenta?' : '¿No tienes cuenta aún?' }}
+            <span class="toggle-link" (click)="toggleMode()">
+              {{ isRegisterMode ? 'Inicia Sesión' : 'Regístrate aquí' }}
+            </span>
+          </ion-text>
+        </div>
+      </ion-card-content>
+    </ion-card>
+  </div>
+
+  <!-- Toast for feedback -->
+  <ion-toast
+    [isOpen]="showToast"
+    [message]="toastMessage"
+    [duration]="2000"
+    [color]="toastColor"
+    (didDismiss)="showToast = false"
+    position="bottom"
+    class="custom-toast"
+  ></ion-toast>
+</ion-content>
